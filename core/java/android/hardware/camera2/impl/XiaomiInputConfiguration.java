@@ -4,7 +4,6 @@
  */
 package android.hardware.camera2.impl;
 
-import android.content.res.Resources;
 import android.hardware.camera2.CameraCharacteristics;
 import android.hardware.camera2.params.InputConfiguration;
 import android.hardware.camera2.params.StreamConfigurationMap;
@@ -16,11 +15,7 @@ final class XiaomiInputConfiguration {
     private XiaomiInputConfiguration() {}
 
     static boolean isSupported(CameraCharacteristics characteristics, InputConfiguration input) {
-        if (!Resources.getSystem().getBoolean(
-                com.android.internal.R.bool.config_cameraXiaomiVendorInputConfigurations)
-                || characteristics == null || input == null || input.isMultiResolution()) {
-            return false;
-        }
+        if (characteristics == null || input == null || input.isMultiResolution()) return false;
         final int[] streams;
         try {
             // CameraMetadataNative caches the resolved numeric tag in the Key. A

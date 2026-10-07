@@ -1,8 +1,8 @@
 # Optional Xiaomi reprocess inputs
 
-`config_cameraXiaomiVendorInputConfigurations` defaults to false. A product
-with a compatible provider may overlay it to true to accept extra input
-configurations from `xiaomi.scaler.availableStreamConfigurations`.
+Matches Johnmart19 frameworks_base/cnb helper at 39ff312b0e7bedee531e56fab0bf1dfc2b425d85.
+No product resource overlay is required: the helper consults the provider's
+advertised vendor table after standard input validation fails.
 
 Each tuple is HAL format, width, height, direction. Only positive dimensions,
 exact direction 1, recognized public formats and matching requested inputs are
