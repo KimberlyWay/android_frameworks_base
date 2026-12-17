@@ -242,6 +242,7 @@ public class KeyguardIndicationController {
     private boolean mFaceDetectionRunning;
 
     private KeyguardUpdateMonitorCallback mUpdateMonitorCallback;
+    private final KeyguardChargingDetails mChargingDetails;
 
     private boolean mDozing;
     private boolean mDreaming;
@@ -380,6 +381,9 @@ public class KeyguardIndicationController {
         mSecureLockDeviceInteractor = secureLockDeviceInteractor;
 
         mFaceAcquiredMessageDeferral = faceHelpMessageDeferral.create();
+        mChargingDetails = new KeyguardChargingDetails(context, executor, bgExecutor,
+                () -> mVisible && !mDozing && mKeyguardStateController.isShowing(),
+                this::onChargingDetailsChanged);
 
         mHandler = new Handler(mainLooper) {
             @Override
@@ -695,6 +699,22 @@ public class KeyguardIndicationController {
         }
     }
 
+    private void refreshChargingDetails() {
+        mChargingDetails.refresh(mPowerPluggedIn && !mPowerCharged);
+    }
+
+    private void onChargingDetailsChanged() {
+        if (!mVisible) {
+            return;
+        }
+        if (mDozing) {
+            updateDeviceEntryIndication(false);
+        } else if (mKeyguardStateController.isShowing()) {
+            // Only the battery message: the others have not changed, and some of them make IPCs.
+            updateLockScreenBatteryMsg(false);
+        }
+    }
+
     private void updateLockScreenUserLockedMsg(int userId) {
         boolean userStorageUnlocked = mKeyguardUpdateMonitor.isUserUnlocked(userId);
         boolean encryptedOrLockdown = mKeyguardUpdateMonitor.isEncryptedOrLockdown(userId);
@@ -997,6 +1017,7 @@ public class KeyguardIndicationController {
                 hideTransientIndication();
             }
             updateDeviceEntryIndication(false);
+            refreshChargingDetails();
         } else {
             // If we unlock and return to keyguard quickly, previous error should not be shown.
             hideTransientIndication();
@@ -1268,7 +1289,9 @@ public class KeyguardIndicationController {
                     R.string.keyguard_plugged_in_incompatible_charger, percentage);
         }
 
-        return computePowerChargingStringIndication();
+        final String chargingText = computePowerChargingStringIndication();
+        final String chargingDetails = mChargingDetails.getText();
+        return chargingDetails == null ? chargingText : chargingText + "\n" + chargingDetails;
     }
 
     protected String computePowerChargingStringIndication() {
@@ -1439,6 +1462,7 @@ public class KeyguardIndicationController {
         public void onTimeChanged() {
             if (mVisible) {
                 updateDeviceEntryIndication(false /* animate */);
+                refreshChargingDetails();
             }
         }
 
@@ -1476,6 +1500,7 @@ public class KeyguardIndicationController {
                 mChargingTimeRemaining = -1;
             }
 
+            refreshChargingDetails();
             mKeyguardLogger.logRefreshBatteryInfo(isChargingOrFull, mPowerPluggedIn, mBatteryLevel,
                     mBatteryDefender);
             updateDeviceEntryIndication(!wasPluggedIn && mPowerPluggedInWired);
@@ -1882,6 +1907,7 @@ public class KeyguardIndicationController {
                         hideFaceUnlockRecognizingMessage();
                     }
                     updateDeviceEntryIndication(false);
+                    refreshChargingDetails();
                 }
 
                 @Override
@@ -1916,6 +1942,7 @@ public class KeyguardIndicationController {
                         mTrustAgentErrorMessage = null;
                     } else {
                         updateDeviceEntryIndication(false);
+                        refreshChargingDetails();
                     }
                 }
             };

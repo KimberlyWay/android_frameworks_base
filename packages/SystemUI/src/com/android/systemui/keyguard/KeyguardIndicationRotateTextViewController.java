@@ -65,6 +65,9 @@ public class KeyguardIndicationRotateTextViewController extends
     public static final long IMPORTANT_MSG_MIN_DURATION =
             2000L + KeyguardIndicationTextView.Y_TRANSLATE_DURATION;
 
+    // Longer than the switch animation, which must not be interrupted by an in-place update
+    private static final long IN_PLACE_UPDATE_MIN_DELAY_MS = 1500;
+
     private final StatusBarStateController mStatusBarStateController;
     private final KeyguardLogger mLogger;
     private final float mMaxAlpha;
@@ -157,6 +160,15 @@ public class KeyguardIndicationRotateTextViewController extends
         long currTime = SystemClock.uptimeMillis();
         long timeSinceLastIndicationSwitch = currTime - mLastIndicationSwitch;
         boolean currMsgShownForMinTime = timeSinceLastIndicationSwitch >= minShowDuration;
+        if (hasNewIndication && type == INDICATION_TYPE_BATTERY && mCurrIndicationType == type
+                && timeSinceLastIndicationSwitch >= IN_PLACE_UPDATE_MIN_DELAY_MS
+                && !TextUtils.equals(mCurrMessage, newIndication.getMessage())) {
+            // Live charging values: replace the text without animating it and without restarting
+            // the rotation timer, otherwise the other messages would never get their turn.
+            mCurrMessage = newIndication.getMessage();
+            mView.switchIndication(mCurrMessage, newIndication, false /* animate */, null);
+            return;
+        }
         if (hasNewIndication) {
             if (mCurrIndicationType == INDICATION_TYPE_NONE || mCurrIndicationType == type) {
                 showIndication(type);

@@ -14205,6 +14205,12 @@ public final class Settings {
                 "otp_redaction_lock_time";
 
         /**
+         * Whether to show charging power and battery temperature on the lock screen
+         */
+        @Hide
+        public static final String LOCKSCREEN_BATTERY_INFO = "lockscreen_battery_info";
+
+        /**
          * Whether to trigger doze for new notifications
          */
         @Hide
