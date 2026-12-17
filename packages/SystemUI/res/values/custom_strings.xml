@@ -92,6 +92,10 @@
     <string name="qs_data_switch_sim_desc">SIM %d is the preferred mobile data SIM</string>
     <string name="qs_data_switch_sim_transient">Switching\u2026</string>
 
+    <!-- Lock screen charging details: power going into the battery and its temperature -->
+    <string name="keyguard_charging_details"><xliff:g id="watts" example="7.4">%1$s</xliff:g> W \u2022 <xliff:g id="temperature" example="31">%2$s</xliff:g> °C</string>
+    <string name="keyguard_charging_details_temperature"><xliff:g id="temperature" example="31">%1$s</xliff:g> °C</string>
+
     <!-- Face unlock -->
     <string name="face_unlock_recognizing">Recognizing face...</string>
 
